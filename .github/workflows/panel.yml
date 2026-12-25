@@ -1,0 +1,49 @@
+# Panel (React) -> GitHub Pages: web/ değişince otomatik derlenip yayınlanır.   [spec 7.1, H6]
+# Adres: https://hasantokpinar.github.io/kripto-bitirme/
+# Gerekli ayar (bir kez): repo Settings -> Pages -> Source: "GitHub Actions". Gizli anahtar KULLANMAZ.
+name: Panel (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/panel.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Bağımlılıklar
+        run: npm ci
+        working-directory: web
+      - name: Derleme
+        run: npm run build
+        working-directory: web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  yayinla:
+    needs: derle
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@v4
