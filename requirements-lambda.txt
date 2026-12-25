@@ -1,0 +1,11 @@
+# Lambda fonksiyon paketi (kripto-bot + kripto-api tek zip) — GitHub Actions bunu kurar.   [spec 7.1, 7.4]
+# onnxruntime BURADA YOK: Lambda katmanı onnxruntime-1-32'de (zip 50 MB sınırı; Günlük 23.12).
+# boto3/urllib3 Lambda ortamında hazır. Sürümler canlıda çalışan paketle (requirements-lock) aynı.
+numpy==2.5.5
+google-auth==2.63.1
+packaging==26.4
+cryptography==50.0.2
+cffi==2.1.1
+pycparser==3.12
+pyasn1==0.6.5
+pyasn1_modules==0.4.2

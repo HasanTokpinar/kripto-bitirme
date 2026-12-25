@@ -1,0 +1,59 @@
+# Bot + API -> AWS Lambda paketi: canlı kod değişince TEST + PAKET otomatik (CI).   [spec 7.1, H6]
+# ⚠️ Yükleme (CD) ELLE: AWS ücretsiz planı IAM kimlik sağlayıcılarına (OIDC) izin vermiyor; kalıcı
+# AWS anahtarı da güvenlik gereği kullanılmıyor (Günlük #32). Kullanım:
+#   Actions -> son "Bot ve API (AWS Lambda)" çalışması -> Artifacts -> "kripto-lambda" indir
+#   -> AWS konsolu: kripto-bot (ve gerekirse kripto-api) -> Kod -> Güncelle -> .zip -> indirilen dosya.
+# İndirilen dosya doğrudan Lambda zip'idir (içinde live/, shared/, model_package/ ve bağımlılıklar).
+# onnxruntime Lambda katmanında (onnxruntime-1-32); burada yok.
+name: Bot ve API (AWS Lambda)
+
+on:
+  push:
+    branches: [main]
+    paths: ["live/**", "shared/**", "model_package/**", "research/**", "tests/**",
+            "requirements-lambda.txt", ".github/workflows/lambda.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Test bağımlılıkları (torch/xgboost gerekmez)
+        run: pip install numpy==2.5.5 pandas==3.1.1 scikit-learn==1.9.1 pytest==9.2.0 google-auth==2.63.1 packaging==26.4
+      - name: Canlı sistem testleri
+        run: >
+          python -m pytest -q
+          tests/test_bot_handler.py tests/test_bybit_demo.py tests/test_bybit_client.py tests/test_api.py
+          tests/test_firestore_rest.py tests/test_trading_rule.py tests/test_labels.py tests/test_candles.py
+          tests/test_modeller.py
+
+  paket:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Lambda paketi (Linux x86_64, Python 3.13)
+        run: |
+          mkdir paket
+          pip install -r requirements-lambda.txt --target paket --implementation cp --python-version 3.13 \
+            --platform manylinux_2_34_x86_64 --platform manylinux_2_28_x86_64 \
+            --platform manylinux_2_17_x86_64 --platform manylinux2014_x86_64 --only-binary=:all:
+          cp -r live shared model_package paket/
+          find paket -name __pycache__ -prune -exec rm -rf {} +
+          echo "${GITHUB_SHA}" > paket/SURUM.txt
+          du -sh paket
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kripto-lambda
+          path: paket/
+          retention-days: 30

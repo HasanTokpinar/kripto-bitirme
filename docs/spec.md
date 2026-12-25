@@ -292,7 +292,7 @@ YATAY sınıfının büyük olması beklenir. ✅ **KARAR (2026-11-25):** Eğiti
 | Giriş | Firebase Authentication | API Gateway **JWT yetkilendirici** Firebase jetonunu doğrular |
 | Gizli anahtarlar | ✅ SSM Parameter Store (SecureString, standart) | Bybit anahtarı, Firebase servis hesabı |
 | Panel | React → GitHub Pages | — |
-| CI/CD | GitHub Actions | AWS'ye erişim: OIDC rolü (kalıcı anahtar yok) |
+| CI/CD | GitHub Actions | ⚠️ (2026-12-25, Günlük #32) CI: her push'ta test + Lambda paketi (artifact); CD ELLE (konsoldan zip yükleme). Neden: AWS ücretsiz planı OIDC kimlik sağlayıcısına izin vermiyor; kalıcı anahtar güvenlik gereği kullanılmıyor. Panel: GitHub Pages'e otomatik yayın |
 
 ### 7.2 Bot akışı (her saat)
 1. `bot/status.enabled` kapalıysa çık.
