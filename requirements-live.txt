@@ -1,0 +1,6 @@
+# Lambda (canlı bot ve API) — küçük tutulur: pandas ve torch YOK
+# boto3 ve urllib3 Lambda Python ortamında hazır gelir (pakete konmaz).
+numpy
+onnxruntime
+google-auth
+packaging   # google-auth'un urllib3 taşıyıcısı ister; Lambda ortamında YOK (Günlük 26.11)

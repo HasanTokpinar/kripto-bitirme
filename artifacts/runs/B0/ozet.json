@@ -1,0 +1,134 @@
+{
+  "model": "B0",
+  "pencere_sayisi": 20,
+  "birlesik_islem": {
+    "sharpe": -0.30806686058403204,
+    "toplam_log_getiri": -0.22724804744131233,
+    "mdd": 0.5456460784118506,
+    "islem_sayisi": 20,
+    "piyasada_kalma": 0.9997255009607466,
+    "saat": 14572
+  },
+  "pencereler": [
+    {
+      "P": 1,
+      "sharpe": 1.868,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 2,
+      "sharpe": -5.246,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 3,
+      "sharpe": -0.489,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 4,
+      "sharpe": 2.988,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 5,
+      "sharpe": 3.224,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 6,
+      "sharpe": 0.774,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 7,
+      "sharpe": 2.911,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 8,
+      "sharpe": -2.346,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 9,
+      "sharpe": 2.092,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 10,
+      "sharpe": -1.171,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 11,
+      "sharpe": -4.541,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 12,
+      "sharpe": -0.85,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 13,
+      "sharpe": -3.657,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 14,
+      "sharpe": -3.253,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 15,
+      "sharpe": 0.359,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 16,
+      "sharpe": 3.522,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 17,
+      "sharpe": -1.336,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 18,
+      "sharpe": -5.261,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 19,
+      "sharpe": 2.393,
+      "islem": 1,
+      "macro_f1": null
+    },
+    {
+      "P": 20,
+      "sharpe": 7.02,
+      "islem": 1,
+      "macro_f1": null
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+# Testler proje kök klasöründen çalışsın: "from shared.labels import ..." çalışır.
+pythonpath = ["."]
+testpaths = ["tests"]

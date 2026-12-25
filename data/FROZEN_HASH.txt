@@ -1,0 +1,1 @@
+9d2ac47118de6a3f09b6d7329dce06a02722679a6063b1c8b7ea87029f2fff66  btcusdt_1h_frozen.parquet

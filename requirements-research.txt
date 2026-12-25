@@ -1,0 +1,14 @@
+# Yerel araştırma ortamı (Windows, Python 3.12)
+numpy
+pandas
+pyarrow
+requests
+scikit-learn
+xgboost
+torch
+onnx
+onnxruntime
+onnxmltools
+onnxscript
+pytest
+ta          # yalnızca testlerde: göstergeleri harici kütüphaneyle karşılaştırmak için (spec 4.5)

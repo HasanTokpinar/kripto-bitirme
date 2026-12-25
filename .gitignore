@@ -1,0 +1,56 @@
+# ============================================================
+# .gitignore — Git'e "bu dosyaları YÜKLEME" listesi
+# Repo PUBLIC olduğu için özellikle "GİZLİ" bölümü kritiktir.
+# ============================================================
+
+# --- GİZLİ: anahtarlar ve kimlik bilgileri (ASLA yüklenmez) ---
+.env
+.env.*
+*.pem
+*.key
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+secrets/
+credentials*
+
+# --- VERİ: büyük ve yeniden üretilebilir (betikle tekrar çekilir) ---
+# Baştaki "/" yalnızca KÖKTEKİ data/ klasörünü dışlar (research/data/fetch.py yüklenmeli!)
+/data/*
+!/data/FROZEN_HASH.txt
+*.parquet
+*.csv
+
+# --- Eğitim çıktıları: büyük ara dosyalar yüklenmez, küçük ÖZETLER yüklenir ---
+/artifacts/**
+!/artifacts/**/
+!/artifacts/**/ozet.json
+!/artifacts/bootstrap*/*.json
+!/artifacts/kilitli/sonuc.json
+*.onnx
+!/model_package/*.onnx
+*.pt
+*.ckpt
+experiments/h1_sonuc.json
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Web paneli (React) ---
+node_modules/
+web/dist/
+web/build/
+
+# --- Editör / işletim sistemi ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Lambda paketleri (kodla yeniden üretilir) ---
+dist/
