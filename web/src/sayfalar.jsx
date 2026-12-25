@@ -171,7 +171,7 @@ export function Karsilastirma() {
       ))}
       <p className="soluk kucuk">Canlı süre kısa olduğu için sıralama şansa bağlı değişebilir; asıl karşılaştırma aşağıdaki backtest'tir.</p>
 
-      <h2>Backtest (walk-forward, 20 pencere, Ocak 2025 – Ağustos 2026)</h2>
+      <h2>Backtest: walk-forward (20 pencere, Oca 2025 – Ağu 2026) ve kilitli test (Eyl – Kas 2026)</h2>
       {backtest === undefined && <Durum yukleniyor />}
       {backtest === null && <div className="bilgi">Backtest tablosu henüz yüklenmedi.</div>}
       {backtest && Array.isArray(backtest.satirlar) && (

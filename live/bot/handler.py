@@ -150,6 +150,20 @@ def demo_testi(fs, demo, simdi_ms: int) -> dict:
     return {"sonuc": "demo_test_tamam", **kayit}
 
 
+def karsilastirma_yukle(fs, tablo: dict, simdi_ms: int) -> dict:
+    """Panelin Karşılaştırma sekmesindeki backtest tablosu -> comparison/backtest (spec 7.3).
+    Lambda Test sekmesinden {"karsilastirma_yukle": {sutunlar, satirlar, not}} ile çağrılır."""
+    sutunlar, satirlar = tablo.get("sutunlar"), tablo.get("satirlar")
+    if not isinstance(sutunlar, list) or not isinstance(satirlar, list) or not sutunlar:
+        raise ValueError("karsilastirma_yukle: 'sutunlar' ve 'satirlar' liste olmalı")
+    anahtarlar = {s["anahtar"] for s in sutunlar}
+    if any(set(r) - anahtarlar for r in satirlar):
+        raise ValueError("karsilastirma_yukle: satırlarda sütunlarda olmayan anahtar var")
+    fs.alan_guncelle("comparison/backtest", {"sutunlar": sutunlar, "satirlar": satirlar,
+                                              "not": str(tablo.get("not", "")), "guncelleme_ms": simdi_ms})
+    return {"sonuc": "karsilastirma_yuklendi", "satir": len(satirlar), "sutun": len(sutunlar)}
+
+
 # ---------------------------------------------------------------------------
 # Ana akış
 # ---------------------------------------------------------------------------
@@ -279,6 +293,8 @@ def lambda_handler(event, context):
     simdi = int(time.time() * 1000)
     if isinstance(event, dict) and event.get("demo_test") is True:
         sonuc = demo_testi(_fs, _demo_istemcisi(), simdi)          # elle deneme (Test sekmesi)
+    elif isinstance(event, dict) and isinstance(event.get("karsilastirma_yukle"), dict):
+        sonuc = karsilastirma_yukle(_fs, event["karsilastirma_yukle"], simdi)   # panel backtest tablosu
     else:
         sonuc = calistir(_fs, lambda limit, s: kapanmis_mumlari_al(limit, s),
                          simdi_ms=simdi, demo=_demo_istemcisi)

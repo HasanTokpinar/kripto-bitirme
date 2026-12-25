@@ -148,3 +148,16 @@ def test_bot_status_model_listesini_yazar():
     calistir(fs, kaynak(T0), T0 + SAAT_MS, tahmin=sahte_tahmin, modeller=["A", "B"])
     st = fs.oku("bot/status")
     assert st["models"] == ["A", "B"] and st["model_version"] == "test" and "selected_model" not in st
+
+
+def test_karsilastirma_tablosu_yuklenir_ve_api_okur():
+    from live.bot.handler import karsilastirma_yukle
+    fs = BellekFirestore()
+    tablo = {"sutunlar": [{"anahtar": "model", "ad": "Model"}, {"anahtar": "mcc", "ad": "MCC"}],
+             "satirlar": [{"model": "M1", "mcc": "+0,083"}], "not": "deneme"}
+    assert karsilastirma_yukle(fs, tablo, 5)["satir"] == 1
+    belge = fs.oku("comparison/backtest")
+    assert belge["satirlar"][0]["mcc"] == "+0,083" and belge["not"] == "deneme"
+    with pytest.raises(ValueError):
+        karsilastirma_yukle(fs, {"sutunlar": [{"anahtar": "model", "ad": "M"}],
+                                 "satirlar": [{"model": "x", "fazla": 1}]}, 5)
