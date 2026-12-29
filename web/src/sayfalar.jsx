@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { GUN, istek, sayi, tarih, yuzde } from "./api.js";
-import { MODEL_ACIKLAMA, MODELLER } from "./config.js";
+import { CANLI_P_STAR, MODEL_ACIKLAMA, MODELLER } from "./config.js";
 import Grafik from "./Grafik.jsx";
 
 // ---------------------------------------------------------------- küçük parçalar
@@ -206,7 +206,7 @@ export function YaOlsaydi({ kullanici }) {
   const [gun, setGun] = useState(7);
   const [komisyon, setKomisyon] = useState(0.1);   // yüzde
   const [kayma, setKayma] = useState(0.05);        // yüzde
-  const [pStar, setPStar] = useState(0.5);
+  const [pStar, setPStar] = useState(CANLI_P_STAR.M1);
   const [sonuc, setSonuc] = useState(null);
   const [hata, setHata] = useState("");
   const [bekle, setBekle] = useState(false);
@@ -221,18 +221,20 @@ export function YaOlsaydi({ kullanici }) {
         model, from: to - gun * GUN, to, komisyon: komisyon / 100, kayma: kayma / 100, p_star: pStar } }));
     } catch (e) { setHata(e.message); } finally { setBekle(false); }
   };
-  const varsayilan = () => { setKomisyon(0.1); setKayma(0.05); setPStar(0.5); };
+  const varsayilan = () => { setKomisyon(0.1); setKayma(0.05); setPStar(CANLI_P_STAR[model]); };
+  const modelDegis = (m) => { setModel(m); setPStar(CANLI_P_STAR[m]); setSonuc(null); };
 
   return (
     <section>
       <p className="soluk">Modelin <b>kayıtlı</b> tahminleri üzerinde alım-satım kuralını farklı ayarlarla yeniden işletir.
-        Model yeniden çalıştırılmaz, botun gerçek işlemleri etkilenmez.</p>
+        Model yeniden çalıştırılmaz, botun gerçek işlemleri etkilenmez. Varsayılan ayarlar canlı botunkilerle aynıdır;
+        al-tut (B0) karar vermediği için listede yoktur.</p>
       <div className="form">
-        <label>Model <ModelSec deger={model} degis={setModel} /></label>
+        <label>Model <ModelSec deger={model} degis={modelDegis} liste={Object.keys(CANLI_P_STAR)} /></label>
         <label>Dönem: son {gun} gün <input type="range" min="1" max="92" value={gun} onChange={(e) => setGun(+e.target.value)} /></label>
         <label>Komisyon (her yön): %{komisyon.toFixed(2)} <input type="range" min="0" max="0.5" step="0.01" value={komisyon} onChange={(e) => setKomisyon(+e.target.value)} /></label>
         <label>Kayma (her yön): %{kayma.toFixed(2)} <input type="range" min="0" max="0.5" step="0.01" value={kayma} onChange={(e) => setKayma(+e.target.value)} /></label>
-        <label>Olasılık eşiği p*: {pStar.toFixed(2)} <input type="range" min="0.34" max="0.9" step="0.01" value={pStar} onChange={(e) => setPStar(+e.target.value)} /></label>
+        <label>Olasılık eşiği p*: {pStar.toFixed(2)} <span className="soluk kucuk">(canlıda {CANLI_P_STAR[model].toFixed(2)})</span> <input type="range" min="0.34" max="0.9" step="0.01" value={pStar} onChange={(e) => setPStar(+e.target.value)} /></label>
         <div className="arac-cubugu">
           <button onClick={hesapla} disabled={bekle}>{bekle ? "Hesaplanıyor…" : "Hesapla"}</button>
           <button className="ikincil" onClick={varsayilan}>Varsayılan ayarlar</button>

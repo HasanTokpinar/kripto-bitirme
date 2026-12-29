@@ -9,6 +9,20 @@ const SEKMELER = [
   ["yonetim", "Yönetim"],
 ];
 
+// Firebase giriş hata kodlarının Türkçe karşılıkları
+const GIRIS_HATASI = {
+  "auth/invalid-credential": "E-posta veya şifre hatalı.",
+  "auth/wrong-password": "E-posta veya şifre hatalı.",
+  "auth/user-not-found": "E-posta veya şifre hatalı.",
+  "auth/invalid-email": "E-posta adresi geçersiz.",
+  "auth/missing-password": "Şifreyi yaz.",
+  "auth/too-many-requests": "Çok fazla deneme yapıldı; biraz sonra tekrar dene.",
+  "auth/popup-blocked": "Tarayıcı giriş penceresini engelledi; açılır pencerelere izin verip tekrar dene.",
+  "auth/popup-closed-by-user": "Giriş penceresi kapatıldı.",
+  "auth/cancelled-popup-request": "Giriş penceresi kapatıldı.",
+  "auth/network-request-failed": "İnternet bağlantısı kurulamadı.",
+};
+
 function GirisKutusu({ kullanici }) {
   const [acik, setAcik] = useState(false);
   const [eposta, setEposta] = useState("");
@@ -25,7 +39,7 @@ function GirisKutusu({ kullanici }) {
   }
   const dene = async (f) => {
     setHata("");
-    try { await f(); setAcik(false); } catch (e) { setHata(e.code || e.message); }
+    try { await f(); setAcik(false); } catch (e) { setHata(GIRIS_HATASI[e.code] || "Giriş yapılamadı (" + (e.code || e.message) + ")."); }
   };
   return (
     <div className="giris">

@@ -24,3 +24,7 @@ export const MODEL_ACIKLAMA = {
   A1: "M3, dikkat katmanı olmadan",
   A2: "M3, gösterge seçimi olmadan",
 };
+
+// Canlı botun her model için kullandığı olasılık eşiği p* (model_package/manifest.json).
+// "Ya olsaydı" bu değerle açılır; böylece varsayılan ayarlar canlı sonucu birebir tekrarlar.
+export const CANLI_P_STAR = { B1: 0.5, M1: 0.4, M2: 0.5, M3: 0.4, A1: 0.5, A2: 0.5 };
