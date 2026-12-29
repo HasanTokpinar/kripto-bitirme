@@ -1,0 +1,635 @@
+{
+  "info": {
+    "name": "Kripto Bitirme API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "BSM 318 Bitirme Projesi — BTC/USDT 4 saatlik yön tahmini, REST API (AWS API Gateway + Lambda).\nSıra: önce '0. Giriş yap' (giriş gereken istekler için), sonra istediğin isteği çalıştır.\nTümünü sırayla çalıştırmak için: koleksiyona sağ tık -> Run collection."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Zaman değişkenleri (UTC milisaniye) her istekte yeniden hesaplanır",
+          "const simdi = Date.now();",
+          "pm.collectionVariables.set('simdi', simdi);",
+          "pm.collectionVariables.set('bir_gun_once', simdi - 86400000);",
+          "pm.collectionVariables.set('yedi_gun_once', simdi - 7*86400000);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "api",
+      "value": "https://cllmrptrd3.execute-api.eu-north-1.amazonaws.com"
+    },
+    {
+      "key": "firebase_api_key",
+      "value": "AIzaSyD-zAXfZkWarwbz1kKnXcv51U2pMlWKgAg"
+    },
+    {
+      "key": "eposta",
+      "value": ""
+    },
+    {
+      "key": "sifre",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "simdi",
+      "value": ""
+    },
+    {
+      "key": "bir_gun_once",
+      "value": ""
+    },
+    {
+      "key": "yedi_gun_once",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Giriş yap (jeton al)",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebase_api_key}}",
+          "protocol": "https",
+          "host": [
+            "identitytoolkit",
+            "googleapis",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "accounts:signInWithPassword"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{firebase_api_key}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{eposta}}\",\n  \"password\": \"{{sifre}}\",\n  \"returnSecureToken\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Firebase Auth'a e-posta + şifreyle giriş yapar; dönen idToken'ı {{token}} değişkenine yazar. Jeton 1 saat geçerli; süre dolunca bu isteği tekrar çalıştır.\n\nŞİFRE: Collection -> Variables -> 'sifre' satırının yalnızca CURRENT VALUE sütununa yaz. Initial value boş kalmalı; koleksiyonu dışa aktarırken/paylaşırken şifre gitmez."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Giriş başarılı', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "if (j.idToken) { pm.collectionVariables.set('token', j.idToken); console.log('jeton alındı'); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Herkese açık",
+      "item": [
+        {
+          "name": "1. Mumlar (GET /candles)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/candles?from={{bir_gun_once}}&to={{simdi}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "candles"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{bir_gun_once}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{simdi}}"
+                }
+              ]
+            },
+            "description": "Son 24 saatin 1 saatlik BTC/USDT mumları. Herkese açık. from/to: UTC milisaniye (en fazla 92 gün).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cevap JSON', () => pm.response.json());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Tahminler (GET /predictions)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/predictions?model=M1&from={{bir_gun_once}}&to={{simdi}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "predictions"
+              ],
+              "query": [
+                {
+                  "key": "model",
+                  "value": "M1"
+                },
+                {
+                  "key": "from",
+                  "value": "{{bir_gun_once}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{simdi}}"
+                }
+              ]
+            },
+            "description": "Bir modelin son 24 saatlik olasılıkları. model: M1, M2, M3, A1, A2, B0, B1.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cevap JSON', () => pm.response.json());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. İşlemler (GET /trades)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/trades?model=B1",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "trades"
+              ],
+              "query": [
+                {
+                  "key": "model",
+                  "value": "B1"
+                }
+              ]
+            },
+            "description": "Modelin işlemleri (kâğıt + Bybit Demo). model/from/to isteğe bağlı.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cevap JSON', () => pm.response.json());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Canlı performans (GET /performance)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/performance?model=B0",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "performance"
+              ],
+              "query": [
+                {
+                  "key": "model",
+                  "value": "B0"
+                }
+              ]
+            },
+            "description": "Modelin canlı dönem özeti: getiri, Sharpe, MDD, işlem sayısı.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cevap JSON', () => pm.response.json());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Backtest tablosu (GET /comparison)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/comparison",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "comparison"
+              ]
+            },
+            "description": "Walk-forward ve kilitli test sonuçları (Firestore comparison/backtest).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cevap JSON', () => pm.response.json());"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Giriş gerekli",
+      "item": [
+        {
+          "name": "6. Ya olsaydı (POST /whatif)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/whatif",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "whatif"
+              ]
+            },
+            "description": "Giriş gerekli. Farklı komisyon/kayma/eşikle son 7 günü yeniden hesaplar. komisyon, kayma: 0–0.01; p_star: 0.34–0.99.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"M1\",\n  \"komisyon\": 0.002,\n  \"kayma\": 0.0005,\n  \"p_star\": 0.5,\n  \"from\": {{yedi_gun_once}},\n  \"to\": {{simdi}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cevap JSON', () => pm.response.json());"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yönetici",
+      "item": [
+        {
+          "name": "7. Bot durumu (GET /bot/status)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/bot/status",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "bot",
+                "status"
+              ]
+            },
+            "description": "Yalnızca yönetici. Bot açık/kapalı, demo emirleri, son çalışma, model sürümü.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cevap JSON', () => pm.response.json());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Bot ayarı (PUT /bot/status)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/bot/status",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "bot",
+                "status"
+              ]
+            },
+            "description": "Yalnızca yönetici. DİKKAT: botu gerçekten açar/kapatır. Örnek gövde mevcut durumu (ikisi de açık) yeniden yazar, bir şey değiştirmez. false yaparsan botu durdurursun.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"demo_emir\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cevap JSON', () => pm.response.json());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Botu şimdi çalıştır (POST /bot/run)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/bot/run",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "bot",
+                "run"
+              ]
+            },
+            "description": "Yalnızca yönetici. Bot Lambda'sını bir kez tetikler (202). O saat zaten işlendiyse bot 'zaten_islendi' der; çift emir oluşmaz.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Güvenlik testleri",
+      "item": [
+        {
+          "name": "G1. Jetonsuz ya olsaydı -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api}}/whatif",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "whatif"
+              ]
+            },
+            "description": "Güvenlik testi: jeton olmadan istek API Gateway'de reddedilmeli (401).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"M1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G2. Jetonsuz bot durumu -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/bot/status",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "bot",
+                "status"
+              ]
+            },
+            "description": "Güvenlik testi: jeton yok -> 401.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G3. Hatalı aralık -> 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api}}/candles?from=0&to={{simdi}}",
+              "host": [
+                "{{api}}"
+              ],
+              "path": [
+                "candles"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "0"
+                },
+                {
+                  "key": "to",
+                  "value": "{{simdi}}"
+                }
+              ]
+            },
+            "description": "Doğrulama testi: 92 günden uzun aralık 400 dönmeli.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Durum kodu 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
