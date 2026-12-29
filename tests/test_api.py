@@ -106,7 +106,12 @@ def test_yonetici_kontrolu(monkeypatch):
     monkeypatch.setenv("ADMIN_UID", "hasan")
     tetik = []
     assert api.isle(fs, olay("GET /bot/status"), G0)["statusCode"] == 401
-    assert api.isle(fs, olay("GET /bot/status", uid="baskasi"), G0)["statusCode"] == 403
+    k, v = cevap(api.isle(fs, olay("GET /bot/status", uid="baskasi"), G0))   # salt okunur (#33)
+    assert k == 200 and v["enabled"] is True and v["yonetici"] is False
+    assert api.isle(fs, olay("PUT /bot/status", govde={"enabled": False}, uid="baskasi"), G0)["statusCode"] == 403
+    assert api.isle(fs, olay("POST /bot/run", uid="baskasi"), G0, lambda: tetik.append(9))["statusCode"] == 403
+    assert fs.oku("bot/status")["enabled"] is True and tetik == []
+    assert cevap(api.isle(fs, olay("GET /bot/status", uid="hasan"), G0))[1]["yonetici"] is True
     k, v = cevap(api.isle(fs, olay("PUT /bot/status", govde={"enabled": False}, uid="hasan"), G0))
     assert k == 200 and v["enabled"] is False
     assert api.isle(fs, olay("PUT /bot/status", govde={"enabled": "evet"}, uid="hasan"), G0)["statusCode"] == 400
@@ -116,7 +121,8 @@ def test_yonetici_kontrolu(monkeypatch):
 
 def test_admin_uid_tanimsizsa_kimse_yonetici_degil(monkeypatch):
     monkeypatch.delenv("ADMIN_UID", raising=False)
-    assert api.isle(BellekFirestore(), olay("GET /bot/status", uid="x"), G0)["statusCode"] == 403
+    assert api.isle(BellekFirestore(), olay("PUT /bot/status", govde={"enabled": False}, uid="x"), G0)["statusCode"] == 403
+    assert cevap(api.isle(BellekFirestore(), olay("GET /bot/status", uid="x"), G0))[1]["yonetici"] is False
 
 
 def test_bot_performans_yazar_ve_api_okur():

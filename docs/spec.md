@@ -347,7 +347,8 @@ Tüm yanıtlar JSON. Zamanlar UTC milisaniye.
 | `GET /performance` | herkes | `model` | `{getiri, sharpe, mdd, islem_sayisi, gun_sayisi}` |
 | `GET /comparison` | herkes | — | Bölüm 6 tablosu |
 | `POST /whatif` | giriş yapan | `{model, komisyon, kayma, p_star, from, to}` | `/performance` biçimi + işlem listesi |
-| `GET/PUT /bot/status` | yalnızca yönetici | PUT: `{enabled?, demo_emir?}` | `bot/status` belgesi |
+| `GET /bot/status` | ⚠️ giriş yapan herkes (2026-12-29, Günlük #33; eskiden yalnızca yönetici) | — | `bot/status` belgesi + `yonetici` |
+| `PUT /bot/status` | yalnızca yönetici | `{enabled?, demo_emir?}` | `bot/status` belgesi |
 | `POST /bot/run` | yalnızca yönetici | — | bot Lambda'sını bir kez tetikler |
 
 - `/whatif` hiçbir modeli çalıştırmaz: **kayıtlı olasılıklar** üzerinde `shared/trading_rule.py`'yi yeni ayarlarla yeniden işletir. Botun gerçek işlemlerini etkilemez.

@@ -11,13 +11,15 @@ Uç noktalar (tüm zamanlar UTC milisaniye):
   GET  /performance  herkes          model               -> {getiri, sharpe, mdd, islem_sayisi, gun_sayisi}
   GET  /comparison   herkes          -                   -> backtest tablosu (comparison/backtest)
   POST /whatif       giriş yapan     {model, komisyon, kayma, p_star, from, to}
-  GET  /bot/status   yönetici        -                   -> bot/status belgesi
+  GET  /bot/status   giriş yapan     -                   -> bot/status belgesi + {yonetici: bool}
   PUT  /bot/status   yönetici        {enabled?, demo_emir?}
   POST /bot/run      yönetici        -                   -> bot Lambda'sını bir kez tetikler
 
 Giriş: API Gateway'deki JWT yetkilendirici Firebase jetonunu doğrular ve içindeki bilgileri
   (claims) olaya koyar. Bu kod yalnızca SONUCA bakar: claims yoksa giriş yok; claims.sub ==
   ADMIN_UID ise yönetici. (Yetkilendirici yanlış ayarlanırsa bile kod kendi kontrolünü yapar.)
+  Bot durumunu giriş yapan herkes (danışman, jüri) GÖREBİLİR; değiştirmek ve botu tetiklemek
+  yalnızca yöneticiye açık (Günlük #33).
 
 Kota sigortası: aralık en fazla 92 gün (günlük belgeler: gün başına 1 okuma).
 Tasarım: isle() tüm bağımlılıkları dışarıdan alır (Firestore, saat, bot tetikleyici) -> test edilebilir.
@@ -210,16 +212,17 @@ def isle(fs, olay: dict, simdi_ms: int, bot_tetikle=None) -> dict:
         if rota in ("GET /bot/status", "PUT /bot/status", "POST /bot/run"):
             if not claims:
                 raise IstekHatasi(401, "giriş gerekli")
-            if not _yonetici_mi(claims):
+            yonetici = _yonetici_mi(claims)
+            if rota == "GET /bot/status":                     # salt okunur: giriş yapan herkes
+                return yanit(200, {**(fs.oku("bot/status") or {}), "yonetici": yonetici})
+            if not yonetici:
                 raise IstekHatasi(403, "yalnızca yönetici")
-            if rota == "GET /bot/status":
-                return yanit(200, fs.oku("bot/status") or {})
             if rota == "PUT /bot/status":
                 degis = {k: govde[k] for k in ("enabled", "demo_emir") if k in govde}
                 if not degis or not all(isinstance(v, bool) for v in degis.values()):
                     raise IstekHatasi(400, "gövde: {\"enabled\": true/false} ve/veya {\"demo_emir\": true/false}")
                 fs.alan_guncelle("bot/status", degis)
-                return yanit(200, fs.oku("bot/status") or {})
+                return yanit(200, {**(fs.oku("bot/status") or {}), "yonetici": True})
             bot_tetikle()
             return yanit(202, {"sonuc": "bot tetiklendi (sonuç runs/ koleksiyonunda)"})
         raise IstekHatasi(404, f"bilinmeyen uç nokta: {rota}")

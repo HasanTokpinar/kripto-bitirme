@@ -262,7 +262,7 @@ export function Yonetim({ kullanici }) {
   const [mesaj, setMesaj] = useState("");
 
   const yukle = () => istek("/bot/status", { giris: true }).then(setDurum)
-    .catch((e) => setHata(e.kod === 403 ? "Bu sayfa yalnızca yönetici içindir." : e.message));
+    .catch((e) => setHata(e.message));
   useEffect(() => { if (kullanici) yukle(); }, [kullanici]);
 
   if (!kullanici) return <div className="bilgi">Yönetim için yukarıdaki düğmelerle giriş yap.</div>;
@@ -292,11 +292,13 @@ export function Yonetim({ kullanici }) {
           alt={durum.last_candle_t ? `mum: ${tarih(durum.last_candle_t)}` : ""} />
       </div>
       <div className="arac-cubugu">
-        <button onClick={() => degistir("enabled")}>{durum.enabled === false ? "Botu aç" : "Botu kapat"}</button>
-        <button onClick={() => degistir("demo_emir")}>{durum.demo_emir ? "Demo emirlerini kapat" : "Demo emirlerini aç"}</button>
-        <button className="ikincil" onClick={calistir}>Botu şimdi çalıştır</button>
+        <button disabled={!durum.yonetici} onClick={() => degistir("enabled")}>{durum.enabled === false ? "Botu aç" : "Botu kapat"}</button>
+        <button disabled={!durum.yonetici} onClick={() => degistir("demo_emir")}>{durum.demo_emir ? "Demo emirlerini kapat" : "Demo emirlerini aç"}</button>
+        <button disabled={!durum.yonetici} className="ikincil" onClick={calistir}>Botu şimdi çalıştır</button>
         <button className="ikincil" onClick={yukle}>Yenile</button>
       </div>
+      {!durum.yonetici && <div className="bilgi soluk">Salt okunur görünüm: botu açma/kapama ve elle çalıştırma
+        yalnızca proje sahibine (yönetici) açıktır.</div>}
       {mesaj && <div className="bilgi">{mesaj}</div>}
     </section>
   );

@@ -15,7 +15,7 @@ nav button.secili { color: var(--yazi); border-bottom-color: var(--vurgu); }
 button { background: var(--vurgu); color: #fff; border: none; border-radius: 6px; padding: 8px 14px;
   cursor: pointer; font: inherit; }
 button.ikincil { background: transparent; border: 1px solid var(--cizgi); color: var(--yazi); }
-button:disabled { opacity: .6; cursor: wait; }
+button:disabled { opacity: .45; cursor: not-allowed; }
 select, input { background: var(--kutu); color: var(--yazi); border: 1px solid var(--cizgi);
   border-radius: 6px; padding: 7px 10px; font: inherit; }
 input[type=range] { padding: 0; width: 100%; }
