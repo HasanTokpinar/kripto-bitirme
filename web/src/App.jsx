@@ -69,7 +69,7 @@ export default function App() {
         {sekme === "yonetim" && <Yonetim kullanici={kullanici} />}
       </main>
       <footer className="soluk">
-        Bartın Üniversitesi · BSM 318 Bitirme Projesi · Hasan Tokpınar · Danışman: Evrim Güler
+        Bartın Üniversitesi · BSM403 Bitirme Projesi · Hasan Tokpınar · Danışman: Evrim Güler
         <br />Bu panel yatırım tavsiyesi değildir; işlemler Bybit Demo (sanal para) ve kâğıt üzerindedir.
       </footer>
     </div>

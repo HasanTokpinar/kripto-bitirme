@@ -4,7 +4,7 @@ BTC/USDT için **sonraki 4 saatin yönünü** (yükseliş / yatay / düşüş) t
 aynı veri, aynı kurallar ve aynı işlem maliyetleriyle karşılaştıran; en iyi modeli bulutta
 her saat çalışan bir sanal işlem botu ve etkileşimli bir web paneliyle izleyen proje.
 
-**Hasan Tokpınar** · Bartın Üniversitesi · BSM 318 Bitirme Projesi
+**Hasan Tokpınar** · Bartın Üniversitesi · BSM403 Bitirme Projesi
 
 | Yöntem | Açıklama |
 |---|---|
