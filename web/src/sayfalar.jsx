@@ -66,6 +66,9 @@ export function GenelBakis() {
   const son = veri?.tahminler.at(-1);
   const sonMum = veri?.mumlar.at(-1);
   const aralikIslem = veri ? veri.islemler.filter((i) => i.cikis_t >= veri.from) : [];
+  // Her işlem kâğıtta bir kez sayılır; Demo kaydı aynı işlemin Bybit'teki kopyasıdır.
+  const kagitIslem = aralikIslem.filter((i) => !i.demo).length;
+  const demoIslem = aralikIslem.filter((i) => i.demo).length;
 
   return (
     <section>
@@ -83,8 +86,9 @@ export function GenelBakis() {
               alt={sonMum ? tarih(sonMum.t) + " mumu" : ""} />
             <Kart baslik={`${model} son tahmin`} deger={son ? son.sinif : "–"}
               alt={son ? `düşüş ${yuzde(son.p_dusus, 0)} · yatay ${yuzde(son.p_yatay, 0)} · yükseliş ${yuzde(son.p_yukselis, 0)}` : "tahmin yok"} />
-            <Kart baslik="Bu aralıktaki işlemler" deger={aralikIslem.length}
-              alt={`${aralikIslem.filter((i) => i.demo).length} tanesi Bybit Demo`} />
+            <Kart baslik="Bu aralıktaki işlemler" deger={model === "B0" ? "–" : kagitIslem}
+              alt={model === "B0" ? "al-tut: bir kez aldı, satmıyor (pozisyon açık)"
+                : `${demoIslem} tanesi Bybit Demo'da da yapıldı`} />
             <Kart baslik="Bot son çalışma" deger={sonMum ? tarih(sonMum.t + 3_660_000) : "–"}
               alt="her saat başı +1 dk" />
           </div>
@@ -100,12 +104,17 @@ export function GenelBakis() {
             </tbody>
           </table>
           <h3>İşlemler ({model})</h3>
-          <IslemTablosu islemler={[...veri.islemler].reverse().slice(0, 30)} />
+          {model === "B0" && <div className="bilgi">Al-tut (B0) canlıya geçtiği ilk saatte alım yaptı ve hiç satmaz;
+            bu yüzden tamamlanmış işlemi yoktur. Getirisi Karşılaştırma sekmesinde görünür.</div>}
+          {model !== "B0" && <IslemTablosu islemler={[...veri.islemler].reverse().slice(0, 30)} />}
         </>
       )}
     </section>
   );
 }
+
+// Satış nedenlerinin okunur karşılıkları (shared/trading_rule.py)
+const NEDEN = { sure_doldu: "4 saat doldu", dusus_sinyali: "düşüş sinyali" };
 
 function IslemTablosu({ islemler }) {
   if (!islemler.length) return <div className="bilgi">Henüz tamamlanmış işlem yok.</div>;
@@ -118,7 +127,7 @@ function IslemTablosu({ islemler }) {
             <td>{tarih(i.giris_t)}</td><td>{tarih(i.cikis_t)}</td>
             <td>{sayi(i.giris_fiyati, 1)}</td><td>{sayi(i.cikis_fiyati, 1)}</td>
             <td className={renkli(i.getiri)}>{yuzde(Math.expm1(i.getiri ?? 0))}</td>
-            <td>{i.demo ? "Bybit Demo" : "kâğıt"}{i.neden ? ` · ${i.neden}` : ""}</td>
+            <td>{i.demo ? "Bybit Demo" : "kâğıt"}{i.neden ? ` · ${NEDEN[i.neden] || i.neden}` : ""}</td>
           </tr>
         ))}
       </tbody>
@@ -163,7 +172,9 @@ export function Karsilastirma() {
               <tr key={p.model}>
                 <td>{k + 1}</td><td title={MODEL_ACIKLAMA[p.model]}><b>{p.model}</b> <span className="soluk kucuk">{MODEL_ACIKLAMA[p.model]}</span></td>
                 <td className={renkli(p.getiri)}>{yuzde(p.getiri)}</td><td>{sayi(p.sharpe)}</td>
-                <td>{yuzde(p.mdd, 1)}</td><td>{p.islem_sayisi}</td><td>{sayi(p.gun_sayisi, 1)}</td>
+                <td>{yuzde(p.mdd, 1)}</td>
+                <td>{p.model === "B0" ? <span className="soluk">pozisyon açık</span> : p.islem_sayisi}</td>
+                <td>{sayi(p.gun_sayisi, 1)}</td>
               </tr>
             ))}
           </tbody>
@@ -200,7 +211,7 @@ export function YaOlsaydi({ kullanici }) {
   const [hata, setHata] = useState("");
   const [bekle, setBekle] = useState(false);
 
-  if (!kullanici) return <div className="bilgi">"Ya olsaydı" hesabı için sağ üstten giriş yap.</div>;
+  if (!kullanici) return <div className="bilgi">"Ya olsaydı" hesabı için yukarıdaki düğmelerle giriş yap.</div>;
 
   const hesapla = async () => {
     setBekle(true); setHata("");
@@ -254,7 +265,7 @@ export function Yonetim({ kullanici }) {
     .catch((e) => setHata(e.kod === 403 ? "Bu sayfa yalnızca yönetici içindir." : e.message));
   useEffect(() => { if (kullanici) yukle(); }, [kullanici]);
 
-  if (!kullanici) return <div className="bilgi">Yönetim için sağ üstten giriş yap.</div>;
+  if (!kullanici) return <div className="bilgi">Yönetim için yukarıdaki düğmelerle giriş yap.</div>;
   if (hata) return <div className="bilgi hata">{hata}</div>;
   if (!durum) return <Durum yukleniyor />;
 

@@ -39,3 +39,13 @@ th { color: var(--soluk); font-weight: 500; font-size: 13px; }
 .soluk { color: var(--soluk); }
 .kucuk { font-size: 12px; }
 footer { margin: 40px 0 10px; font-size: 12px; text-align: center; }
+select { max-width: 100%; }
+/* Telefon: sekmeler ve tablolar yana kaydırılır, ekran dışına taşmaz */
+@media (max-width: 700px) {
+  .kap { padding: 14px; }
+  nav { overflow-x: auto; }
+  nav button { white-space: nowrap; padding: 10px 10px; }
+  .arac-cubugu select { flex: 1 1 100%; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+  .giris { justify-content: flex-start; }
+}
